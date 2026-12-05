@@ -1,0 +1,6 @@
+@HostAddress = http://localhost:5101
+
+GET {{HostAddress}}/swagger/v1/swagger.json
+Accept: application/json
+
+###
