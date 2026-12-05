@@ -1,0 +1,137 @@
+<h1>New quote</h1>
+
+<app-error-banner [error]="loadError()" />
+
+<div class="layout">
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" aria-label="New quote">
+    <app-error-banner [error]="error()" [extraMessages]="extraErrors()" />
+
+    <div class="form-field">
+      <label for="businessName">Business name</label>
+      <input id="businessName" formControlName="businessName" maxlength="200" />
+      <app-field-error
+        field="businessName"
+        [control]="form.controls.businessName"
+        [apiError]="error()"
+        [submitted]="submitted"
+        [clientMessages]="{
+          required: 'Enter the business name.',
+          minlength: 'Use at least 2 characters.',
+          maxlength: 'Use at most 200 characters.'
+        }"
+      />
+    </div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="businessType">Business type</label>
+        <select id="businessType" formControlName="businessType">
+          <option value="" disabled>Select…</option>
+          @for (type of catalogs()?.businessTypes ?? []; track type.code) {
+            <option [value]="type.code">{{ type.name }} ({{ type.ratePerThousand | currency: 'EUR' }} per 1,000)</option>
+          }
+        </select>
+        <app-field-error
+          field="businessType"
+          [control]="form.controls.businessType"
+          [apiError]="error()"
+          [submitted]="submitted"
+          [clientMessages]="{ required: 'Select the business type.' }"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="jurisdiction">Jurisdiction</label>
+        <select id="jurisdiction" formControlName="jurisdiction">
+          <option value="" disabled>Select…</option>
+          @for (j of catalogs()?.jurisdictions ?? []; track j.code) {
+            <option [value]="j.code">{{ j.name }} ({{ j.code }})</option>
+          }
+        </select>
+        <div class="hint">Dates follow the jurisdiction's time zone. The currency is always EUR.</div>
+        <app-field-error
+          field="jurisdiction"
+          [control]="form.controls.jurisdiction"
+          [apiError]="error()"
+          [submitted]="submitted"
+          [clientMessages]="{ required: 'Select the jurisdiction.' }"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="insuredValue">Insured value (EUR)</label>
+        <input id="insuredValue" type="number" step="0.01" formControlName="insuredValue" />
+        @if (catalogs(); as c) {
+          <div class="hint">
+            Between {{ c.limits.minInsuredValue | currency: 'EUR' }} and {{ c.limits.maxInsuredValue | currency: 'EUR' }}
+          </div>
+        }
+        <app-field-error
+          field="insuredValue"
+          [control]="form.controls.insuredValue"
+          [apiError]="error()"
+          [submitted]="submitted"
+          [clientMessages]="{
+            required: 'Enter the insured value.',
+            min: 'The insured value is below the minimum.',
+            max: 'The insured value is above the maximum.'
+          }"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="startDate">Start date</label>
+        <input
+          id="startDate"
+          type="date"
+          formControlName="startDate"
+          [min]="startDateRange()?.min ?? null"
+          [max]="startDateRange()?.max ?? null"
+        />
+        @if (startDateRange(); as range) {
+          <div class="hint">From {{ range.min }} (today in this jurisdiction) to {{ range.max }}</div>
+        } @else {
+          <div class="hint">Select the jurisdiction first.</div>
+        }
+        <app-field-error
+          field="startDate"
+          [control]="form.controls.startDate"
+          [apiError]="error()"
+          [submitted]="submitted"
+          [clientMessages]="{ required: 'Enter the start date.' }"
+        />
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-secondary" routerLink="/quotes">Back</a>
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || !catalogs()">
+        {{ busy() ? 'Calculating…' : 'Get quote' }}
+      </button>
+    </div>
+  </form>
+
+  <aside>
+    @if (catalogs(); as c) {
+      <section class="card">
+        <h2>How the premium is calculated</h2>
+        <ul>
+          <li>Insured value ÷ 1,000 × the rate of the business type.</li>
+          <li>
+            +{{ c.limits.largeValueLoadingPercent / 100 | percent }} when the insured value is above
+            {{ c.limits.largeValueThreshold | currency: 'EUR' }}.
+          </li>
+          <li>Rounded up to the cent; never below {{ c.limits.minimumAnnualPremium | currency: 'EUR' }} a year.</li>
+          <li>The term is one year from the start date. The quote is valid for {{ c.limits.quoteValidityDays }} days.</li>
+        </ul>
+      </section>
+    }
+    @if (reviewRule(); as rule) {
+      <section class="card">
+        <h2>Review rule (version {{ rule.version }})</h2>
+        <p>{{ rule.description }}</p>
+        <p class="muted">A quote that requires review must be approved by a different agent before it can be issued.</p>
+      </section>
+    }
+  </aside>
+</div>

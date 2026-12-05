@@ -1,0 +1,66 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="endorse-title">
+  <h2 id="endorse-title">Endorse insured value</h2>
+  <p class="muted">
+    Current insured value {{ policy().currentInsuredValue | currency: 'EUR' }}. The premium difference is prorated
+    from the effective date to the end of the term and recorded as a premium movement.
+  </p>
+
+  <app-error-banner [error]="error()" [extraMessages]="extraErrors()" />
+
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="newInsuredValue">New insured value (EUR)</label>
+      <input id="newInsuredValue" type="number" step="0.01" formControlName="newInsuredValue" />
+      @if (limits(); as l) {
+        <div class="hint">Between {{ l.minInsuredValue | currency: 'EUR' }} and {{ l.maxInsuredValue | currency: 'EUR' }}</div>
+      }
+      <app-field-error
+        field="newInsuredValue"
+        [control]="form.controls.newInsuredValue"
+        [apiError]="error()"
+        [submitted]="submitted"
+        [clientMessages]="{
+          required: 'Enter the new insured value.',
+          min: 'The insured value is below the minimum.',
+          max: 'The insured value is above the maximum.'
+        }"
+      />
+    </div>
+    <div class="form-field">
+      <label for="endorseEffectiveDate">Effective date</label>
+      <input
+        id="endorseEffectiveDate"
+        type="date"
+        formControlName="effectiveDate"
+        [min]="minDate()"
+        [max]="policy().endDate"
+      />
+      <div class="hint">From {{ minDate() }} to {{ policy().endDate }}</div>
+      <app-field-error
+        field="effectiveDate"
+        [control]="form.controls.effectiveDate"
+        [apiError]="error()"
+        [submitted]="submitted"
+        [clientMessages]="{ required: 'Enter the effective date.' }"
+      />
+    </div>
+    <div class="form-field wide">
+      <label for="endorseReason">Reason</label>
+      <textarea id="endorseReason" formControlName="reason" maxlength="500"></textarea>
+      <app-field-error
+        field="reason"
+        [control]="form.controls.reason"
+        [apiError]="error()"
+        [submitted]="submitted"
+        [clientMessages]="{ required: 'Enter the reason for the change.', maxlength: 'Use at most 500 characters.' }"
+      />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" (click)="closed.emit()">Close</button>
+    <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      {{ busy() ? 'Saving…' : 'Record endorsement' }}
+    </button>
+  </div>
+</form>

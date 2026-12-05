@@ -1,0 +1,72 @@
+<div class="page-header">
+  <h1>Quotes</h1>
+  <span class="spacer"></span>
+  <a class="btn btn-primary" routerLink="/quotes/new">New quote</a>
+</div>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <div class="form-field">
+    <label for="search">Quote number or business name</label>
+    <input id="search" formControlName="search" placeholder="e.g. Q-0000 or bella" />
+  </div>
+  <div class="form-field">
+    <label for="status">Status</label>
+    <select id="status" formControlName="status">
+      <option value="">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusInfo[status].label }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<app-error-banner [error]="error()" [extraMessages]="error() ? unmatchedFieldErrors(error()!, []) : []" />
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (result(); as page) {
+  @if (page.items.length === 0) {
+    <div class="card">No quotes match the search.</div>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Quote</th>
+          <th>Business</th>
+          <th>Jurisdiction</th>
+          <th>Start date</th>
+          <th>Valid until</th>
+          <th>Status</th>
+          <th>Created by</th>
+          <th class="amount">Insured value</th>
+          <th class="amount">Annual premium</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (quote of page.items; track quote.quoteNumber) {
+          <tr class="clickable" (click)="open(quote.quoteNumber)">
+            <td><a [routerLink]="['/quotes', quote.quoteNumber]">{{ quote.quoteNumber }}</a></td>
+            <td>
+              {{ quote.businessName }}
+              <div class="muted">{{ businessTypeLabel(quote.businessType) }}</div>
+            </td>
+            <td>{{ quote.jurisdiction }}</td>
+            <td>{{ quote.startDate }}</td>
+            <td>{{ quote.validUntil }}</td>
+            <td><app-status-badge kind="quote" [status]="quote.status" /></td>
+            <td>{{ quote.createdBy }}</td>
+            <td class="amount">{{ quote.insuredValue | currency: 'EUR' }}</td>
+            <td class="amount">{{ quote.annualPremium | currency: 'EUR' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <app-pager
+      [page]="page.page"
+      [totalPages]="page.totalPages"
+      [totalCount]="page.totalCount"
+      (pageChange)="goToPage($event)"
+    />
+  }
+}

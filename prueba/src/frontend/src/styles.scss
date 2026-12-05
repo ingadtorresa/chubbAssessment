@@ -1,1 +1,141 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles: plain CSS, no UI library, to keep the dependency list short. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  color: #1f2937;
+  background: #f5f7fa;
+}
+
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
+
+a { color: #1d4ed8; }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  h1 { margin: 0; }
+  .spacer { flex: 1; }
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.muted { color: #6b7280; font-size: 0.9rem; }
+.amount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.negative { color: #991b1b; }
+
+/* Forms */
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.form-field { margin-bottom: 0.75rem; }
+.form-field.wide { grid-column: 1 / -1; }
+.hint { font-size: 0.8rem; color: #6b7280; margin-top: 0.2rem; }
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+input[type='checkbox'] { width: auto; }
+textarea { min-height: 70px; resize: vertical; }
+input.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched,
+textarea.ng-invalid.ng-touched { border-color: #dc2626; }
+
+.field-error { color: #b91c1c; font-size: 0.85rem; margin-top: 0.2rem; }
+
+.filters { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
+.filters .form-field { margin: 0; min-width: 200px; }
+
+.actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: #1d4ed8; color: #fff; }
+.btn-secondary { background: #fff; color: #1f2937; border-color: #cbd5e1; }
+.btn-danger { background: #b91c1c; color: #fff; }
+.btn-success { background: #15803d; color: #fff; }
+.btn-link { background: none; border: none; padding: 0; color: #1d4ed8; text-decoration: underline; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+th { font-size: 0.8rem; text-transform: uppercase; color: #6b7280; background: #f9fafb; }
+tbody tr.clickable { cursor: pointer; }
+tbody tr.clickable:hover { background: #f1f5f9; }
+
+/* Key/value details */
+.details { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem 1.5rem; margin: 0; }
+.details dt { font-size: 0.8rem; color: #6b7280; text-transform: uppercase; }
+.details dd { margin: 0.1rem 0 0; font-weight: 600; }
+
+/* Alerts */
+.alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+.alert-error { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
+.alert-success { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+.alert-warning { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+.alert-info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 100;
+}
+
+.modal {
+  width: min(440px, 92vw);
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.5rem;
+
+  h2 { margin-top: 0; }
+}
+
+fieldset { border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.5rem 0.75rem; }
+legend { font-weight: 600; padding: 0 0.25rem; }
+label.checkbox { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 400; margin-right: 1.25rem; }

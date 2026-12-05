@@ -1,0 +1,125 @@
+<div class="page-header">
+  <h1>Review rule</h1>
+  <span class="spacer"></span>
+  @if (current() && !showForm()) {
+    <button type="button" class="btn btn-primary" (click)="openForm()">Change rule</button>
+  }
+</div>
+
+<app-error-banner [error]="loadError()" />
+
+@if (notice(); as message) {
+  <div class="alert alert-success" role="status">{{ message }}</div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (current(); as rule) {
+  <section class="card">
+    <h2>In force: version {{ rule.version }}</h2>
+    <p>{{ rule.description }}</p>
+    <p class="muted">
+      Applies to new quotes. Each quote keeps the version it was evaluated with. A quote that requires review must be
+      approved by an agent other than the one who created it.
+    </p>
+  </section>
+
+  @if (showForm()) {
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="change-rule-title">
+      <h2 id="change-rule-title">New version</h2>
+      <app-error-banner [error]="error()" [extraMessages]="extraErrors()" />
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="maxInsuredValueWithoutReview">Review any business above (EUR)</label>
+          <input id="maxInsuredValueWithoutReview" type="number" step="0.01" formControlName="maxInsuredValueWithoutReview" />
+          <app-field-error
+            field="maxInsuredValueWithoutReview"
+            [control]="form.controls.maxInsuredValueWithoutReview"
+            [apiError]="error()"
+            [submitted]="submitted"
+            [clientMessages]="{ required: 'Enter the threshold.', min: 'Below the minimum insured value.', max: 'Above the maximum insured value.' }"
+          />
+        </div>
+        <div class="form-field">
+          <label for="highRiskMaxInsuredValueWithoutReview">Review high-risk businesses above (EUR)</label>
+          <input
+            id="highRiskMaxInsuredValueWithoutReview"
+            type="number"
+            step="0.01"
+            formControlName="highRiskMaxInsuredValueWithoutReview"
+          />
+          <app-field-error
+            field="highRiskMaxInsuredValueWithoutReview"
+            [control]="form.controls.highRiskMaxInsuredValueWithoutReview"
+            [apiError]="error()"
+            [submitted]="submitted"
+            [clientMessages]="{ required: 'Enter the threshold.', min: 'Below the minimum insured value.', max: 'Above the maximum insured value.' }"
+          />
+        </div>
+        <fieldset class="form-field wide" formGroupName="highRiskBusinessTypes">
+          <legend>High-risk business types</legend>
+          @for (type of businessTypes; track type) {
+            <label class="checkbox">
+              <input type="checkbox" [formControlName]="type" />
+              {{ businessTypeLabel(type) }}
+            </label>
+          }
+          <app-field-error field="highRiskBusinessTypes" [apiError]="error()" />
+        </fieldset>
+        <div class="form-field wide">
+          <label for="ruleReason">Reason for the change</label>
+          <textarea id="ruleReason" formControlName="reason" maxlength="500"></textarea>
+          <app-field-error
+            field="reason"
+            [control]="form.controls.reason"
+            [apiError]="error()"
+            [submitted]="submitted"
+            [clientMessages]="{ required: 'Enter the reason for the change.', maxlength: 'Use at most 500 characters.' }"
+          />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" (click)="showForm.set(false)">Close</button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ busy() ? 'Saving…' : 'Create new version' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <h2>History</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Version</th>
+        <th class="amount">Any business above</th>
+        <th>High-risk types</th>
+        <th class="amount">High-risk above</th>
+        <th>Who</th>
+        <th>When (UTC)</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (v of versions(); track v.version) {
+        <tr>
+          <td>v{{ v.version }}</td>
+          <td class="amount">{{ v.maxInsuredValueWithoutReview | currency: 'EUR' }}</td>
+          <td>
+            @for (t of v.highRiskBusinessTypes; track t; let last = $last) {
+              {{ businessTypeLabel(t) }}{{ last ? '' : ', ' }}
+            } @empty {
+              None
+            }
+          </td>
+          <td class="amount">{{ v.highRiskMaxInsuredValueWithoutReview | currency: 'EUR' }}</td>
+          <td>{{ v.createdBy }}</td>
+          <td>{{ v.createdAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+          <td>{{ v.reason }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

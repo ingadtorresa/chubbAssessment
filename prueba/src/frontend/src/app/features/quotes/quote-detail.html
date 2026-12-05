@@ -1,0 +1,102 @@
+<p><a routerLink="/quotes">← Back to quotes</a></p>
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (quote(); as q) {
+  <div class="page-header">
+    <h1>Quote {{ q.quoteNumber }}</h1>
+    <app-status-badge kind="quote" [status]="q.status" />
+    <span class="spacer"></span>
+    @if (q.policyNumber) {
+      <a class="btn btn-secondary" [routerLink]="['/policies', q.policyNumber]">View policy {{ q.policyNumber }}</a>
+    } @else {
+      <button
+        type="button"
+        class="btn btn-success"
+        [disabled]="q.status !== 'ReadyToIssue' || busy()"
+        [title]="q.status === 'ReadyToIssue' ? 'Issue a policy from this quote' : 'Only quotes that are ready to issue can be issued'"
+        (click)="issue()"
+      >
+        {{ busy() ? 'Working…' : 'Issue policy' }}
+      </button>
+    }
+  </div>
+
+  @if (notice(); as message) {
+    <div class="alert alert-success" role="status">{{ message }}</div>
+  }
+  <app-error-banner [error]="actionError()" [extraMessages]="extraErrors()" />
+
+  <section class="card">
+    <dl class="details">
+      <div><dt>Business</dt><dd>{{ q.businessName }}</dd></div>
+      <div><dt>Business type</dt><dd>{{ businessTypeLabel(q.businessType) }}</dd></div>
+      <div>
+        <dt>Jurisdiction</dt>
+        <dd>{{ q.jurisdiction }}</dd>
+        <div class="muted">Time zone {{ q.timeZone }}</div>
+      </div>
+      <div><dt>Insured value</dt><dd>{{ q.insuredValue | currency: 'EUR' }}</dd></div>
+      <div><dt>Proposed term</dt><dd>{{ q.startDate }} – {{ q.endDate }}</dd></div>
+      <div>
+        <dt>Annual premium</dt>
+        <dd>{{ q.annualPremium | currency: 'EUR' }}</dd>
+        <div class="muted">
+          Rate {{ q.rating.ratePerThousand | currency: 'EUR' }} per 1,000
+          @if (q.rating.largeValueLoadingApplied) { · large-value loading applied }
+          @if (q.rating.minimumPremiumApplied) { · minimum premium applied }
+        </div>
+      </div>
+      <div>
+        <dt>Created</dt>
+        <dd>by {{ q.createdBy }} on {{ q.createdOn }}</dd>
+        <div class="muted">{{ q.createdAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</div>
+      </div>
+      <div><dt>Valid until</dt><dd>{{ q.validUntil }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Underwriting review</h2>
+    @if (!q.requiresReview) {
+      <p>Not required under review rule version {{ q.reviewRuleVersion }}.</p>
+    } @else {
+      <p>Required under review rule version {{ q.reviewRuleVersion }} because:</p>
+      <ul>
+        @for (reason of q.reviewReasons; track reason) {
+          <li>{{ reason }}</li>
+        }
+      </ul>
+    }
+
+    @if (q.review; as r) {
+      <div class="alert" [class.alert-success]="r.decision === 'Approved'" [class.alert-error]="r.decision === 'Rejected'">
+        <strong>{{ r.decision }}</strong> by {{ r.decidedBy }} on
+        {{ r.decidedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+        <div>“{{ r.comment }}”</div>
+      </div>
+    } @else if (q.status === 'PendingReview') {
+      @if (isCreator()) {
+        <div class="alert alert-info">You created this quote. A different agent must review it.</div>
+      } @else {
+        <div class="form-field">
+          <label for="comment">Review comment</label>
+          <textarea id="comment" [formControl]="comment" maxlength="500"></textarea>
+          <app-field-error
+            field="comment"
+            [control]="comment"
+            [apiError]="actionError()"
+            [submitted]="submitted"
+            [clientMessages]="{ required: 'Enter a comment for the decision.', maxlength: 'Use at most 500 characters.' }"
+          />
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="review('reject')">Reject</button>
+          <button type="button" class="btn btn-success" [disabled]="busy()" (click)="review('approve')">Approve</button>
+        </div>
+      }
+    }
+  </section>
+} @else {
+  <app-error-banner [error]="loadError()" />
+}

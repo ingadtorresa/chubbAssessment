@@ -1,0 +1,68 @@
+<div class="page-header">
+  <h1>Policies</h1>
+  <span class="spacer"></span>
+  <a class="btn btn-primary" routerLink="/quotes/new">New quote</a>
+</div>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <div class="form-field">
+    <label for="search">Policy number or business name</label>
+    <input id="search" formControlName="search" placeholder="e.g. NGC-2026 or bella" />
+  </div>
+  <div class="form-field">
+    <label for="status">Status</label>
+    <select id="status" formControlName="status">
+      <option value="">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusInfo[status].label }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<app-error-banner [error]="error()" [extraMessages]="error() ? unmatchedFieldErrors(error()!, []) : []" />
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (result(); as page) {
+  @if (page.items.length === 0) {
+    <div class="card">No policies match the search.</div>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Policy</th>
+          <th>Business</th>
+          <th>Jurisdiction</th>
+          <th>Term</th>
+          <th>Status</th>
+          <th class="amount">Insured value</th>
+          <th class="amount">Premium in force</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (policy of page.items; track policy.policyNumber) {
+          <tr class="clickable" (click)="open(policy.policyNumber)">
+            <td><a [routerLink]="['/policies', policy.policyNumber]">{{ policy.policyNumber }}</a></td>
+            <td>
+              {{ policy.businessName }}
+              <div class="muted">{{ businessTypeLabel(policy.businessType) }}</div>
+            </td>
+            <td>{{ policy.jurisdiction }}</td>
+            <td>{{ policy.startDate }} – {{ policy.endDate }}</td>
+            <td><app-status-badge kind="policy" [status]="policy.status" /></td>
+            <td class="amount">{{ policy.currentInsuredValue | currency: 'EUR' }}</td>
+            <td class="amount">{{ policy.premiumInForce | currency: 'EUR' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <app-pager
+      [page]="page.page"
+      [totalPages]="page.totalPages"
+      [totalCount]="page.totalCount"
+      (pageChange)="goToPage($event)"
+    />
+  }
+}

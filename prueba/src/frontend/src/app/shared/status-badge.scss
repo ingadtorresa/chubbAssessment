@@ -1,0 +1,46 @@
+:host {
+  display: inline-block;
+}
+
+.badge {
+  position: relative;
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+  outline-offset: 2px;
+}
+
+.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-neutral { background: #e5e7eb; color: #374151; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+
+.tooltip {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 260px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
+  transition: opacity 0.12s;
+}
+
+.badge:hover .tooltip,
+.badge:focus .tooltip {
+  visibility: visible;
+  opacity: 1;
+}

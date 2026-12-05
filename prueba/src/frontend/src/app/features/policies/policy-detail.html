@@ -1,0 +1,131 @@
+<p><a routerLink="/policies">← Back to policies</a></p>
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (policy(); as p) {
+  <div class="page-header">
+    <h1>Policy {{ p.policyNumber }}</h1>
+    <app-status-badge kind="policy" [status]="p.status" />
+    <span class="spacer"></span>
+    @if (p.status === 'Active') {
+      <button type="button" class="btn btn-secondary" (click)="toggle('endorse')">Endorse insured value</button>
+      <button type="button" class="btn btn-danger" (click)="toggle('cancel')">Cancel policy</button>
+    }
+  </div>
+
+  @if (lastChange(); as message) {
+    <div class="alert alert-success" role="status">{{ message }}</div>
+  }
+
+  @if (p.status === 'Active' && activeForm() === 'endorse') {
+    <app-endorse-form
+      [policy]="p"
+      [today]="today()"
+      [limits]="catalogs()?.limits ?? null"
+      (endorsed)="changed($event, 'Endorsement')"
+      (closed)="activeForm.set(null)"
+    />
+  }
+  @if (p.status === 'Active' && activeForm() === 'cancel') {
+    <app-cancel-form
+      [policy]="p"
+      [today]="today()"
+      (policyCancelled)="changed($event, 'Cancellation')"
+      (closed)="activeForm.set(null)"
+    />
+  }
+
+  <section class="card">
+    <dl class="details">
+      <div><dt>Business</dt><dd>{{ p.businessName }}</dd></div>
+      <div><dt>Business type</dt><dd>{{ businessTypeLabel(p.businessType) }}</dd></div>
+      <div>
+        <dt>Jurisdiction</dt>
+        <dd>{{ jurisdictionName() }} ({{ p.jurisdiction }})</dd>
+        <div class="muted">Time zone {{ p.timeZone }}@if (today()) { · today is {{ today() }} }</div>
+      </div>
+      <div>
+        <dt>Term</dt>
+        <dd>{{ p.startDate }} – {{ p.endDate }}</dd>
+        <div class="muted">{{ p.termDays }} days</div>
+      </div>
+      @if (p.cancellationEffectiveDate) {
+        <div><dt>Cancelled from</dt><dd>{{ p.cancellationEffectiveDate }}</dd></div>
+      }
+      <div><dt>Current insured value</dt><dd>{{ p.currentInsuredValue | currency: 'EUR' }}</dd></div>
+      <div><dt>Annual premium in force</dt><dd>{{ p.premiumInForce | currency: 'EUR' }}</dd></div>
+      <div>
+        <dt>Net premium</dt>
+        <dd>{{ p.netPremium | currency: 'EUR' }}</dd>
+        <div class="muted">Sum of all premium movements</div>
+      </div>
+      <div>
+        <dt>Issued</dt>
+        <dd>by {{ p.issuedBy }}</dd>
+        <div class="muted">{{ p.issuedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</div>
+      </div>
+      <div>
+        <dt>From quote</dt>
+        <dd><a [routerLink]="['/quotes', p.quoteNumber]">{{ p.quoteNumber }}</a></dd>
+      </div>
+    </dl>
+  </section>
+
+  <h2>Premium movements</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Effective</th>
+        <th class="amount">Amount</th>
+        <th>Version</th>
+        <th>Who</th>
+        <th>When (UTC)</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (m of movements(); track $index) {
+        <tr>
+          <td>{{ m.type }}</td>
+          <td>{{ m.effectiveDate }}</td>
+          <td class="amount" [class.negative]="m.amount < 0">{{ m.amount | currency: 'EUR' }}</td>
+          <td>v{{ m.policyVersion }}</td>
+          <td>{{ m.recordedBy }}</td>
+          <td>{{ m.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+          <td>{{ m.reason }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <h2>Versions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Version</th>
+        <th>Type</th>
+        <th>Effective</th>
+        <th class="amount">Insured value</th>
+        <th class="amount">Annual premium</th>
+        <th>Who</th>
+        <th>When (UTC)</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (v of versions(); track v.versionNumber) {
+        <tr>
+          <td>v{{ v.versionNumber }}</td>
+          <td>{{ v.type }}</td>
+          <td>{{ v.effectiveDate }}</td>
+          <td class="amount">{{ v.insuredValue | currency: 'EUR' }}</td>
+          <td class="amount">{{ v.annualPremium | currency: 'EUR' }}</td>
+          <td>{{ v.recordedBy }}</td>
+          <td>{{ v.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <app-error-banner [error]="error()" />
+}

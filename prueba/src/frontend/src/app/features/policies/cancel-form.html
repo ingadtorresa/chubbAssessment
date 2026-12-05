@@ -1,0 +1,55 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="cancel-title">
+  <h2 id="cancel-title">Cancel policy</h2>
+  <p class="muted">
+    The unused part of the premium in force ({{ policy().premiumInForce | currency: 'EUR' }} a year) is refunded,
+    prorated from the effective date to the end of the term. The policy becomes Cancelled immediately.
+  </p>
+
+  <app-error-banner [error]="error()" [extraMessages]="extraErrors()" />
+
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="cancelEffectiveDate">Effective date</label>
+      <input
+        id="cancelEffectiveDate"
+        type="date"
+        formControlName="effectiveDate"
+        [min]="minDate()"
+        [max]="policy().endDate"
+        (input)="confirming.set(false)"
+      />
+      <div class="hint">From {{ minDate() }} to {{ policy().endDate }}</div>
+      <app-field-error
+        field="effectiveDate"
+        [control]="form.controls.effectiveDate"
+        [apiError]="error()"
+        [submitted]="submitted"
+        [clientMessages]="{ required: 'Enter the effective date.' }"
+      />
+    </div>
+    <div class="form-field wide">
+      <label for="cancelReason">Reason</label>
+      <textarea id="cancelReason" formControlName="reason" maxlength="500"></textarea>
+      <app-field-error
+        field="reason"
+        [control]="form.controls.reason"
+        [apiError]="error()"
+        [submitted]="submitted"
+        [clientMessages]="{ required: 'Enter the reason for the cancellation.', maxlength: 'Use at most 500 characters.' }"
+      />
+    </div>
+  </div>
+
+  @if (confirming()) {
+    <div class="alert alert-warning" role="alert">
+      Cancel policy {{ policy().policyNumber }} from {{ form.controls.effectiveDate.value }}? This cannot be undone.
+    </div>
+  }
+
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" (click)="closed.emit()">Close</button>
+    <button type="submit" class="btn btn-danger" [disabled]="busy()">
+      {{ busy() ? 'Cancelling…' : confirming() ? 'Yes, cancel the policy' : 'Cancel policy' }}
+    </button>
+  </div>
+</form>
