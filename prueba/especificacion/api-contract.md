@@ -365,6 +365,7 @@ HTTP status policy:
 | `EFFECTIVE_DATE_OUTSIDE_TERM` | 422 | Effective date outside the policy term | E10, E11 |
 | `EFFECTIVE_DATE_BEFORE_LAST_CHANGE` | 422 | Effective date before the latest version's effective date | E10, E11 |
 | `INSURED_VALUE_UNCHANGED` | 422 | The new insured value equals the current one | E10 |
+| `ENDORSEMENT_REQUIRES_REVIEW` | 422 | The increase brings the insured value into review territory; cancel and re-quote | E10 |
 | `INTERNAL_ERROR` | 500 | Unexpected error; report the `traceId` | Any |
 
 ## 6. Frontend screens

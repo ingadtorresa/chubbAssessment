@@ -182,6 +182,7 @@ Input: new insured value, effective date, reason. Header `X-Agent-Name`.
 | AC-03.8 | Insured value changes but premium does not (Office 50,000 → 60,000, both 150.00): version created and movement of **0.00** recorded (D10). |
 | AC-03.9 | `Cancelled` or `Expired` policy: **409** `POLICY_NOT_ACTIVE`. |
 | AC-03.10 | `reason` is required (1–500 characters): otherwise **400**. |
+| AC-03.11 | An endorsement that **increases** the insured value to a level that requires review under the rule in force (BR-R1) fails with **422** `ENDORSEMENT_REQUIRES_REVIEW` and the response lists the reasons. Examples with rule v1: Restaurant 400,000 → 900,000 rejected; Restaurant 600,000 (approved quote) → 650,000 rejected; Restaurant 900,000 → 450,000 accepted (decrease); Office 400,000 → 900,000 accepted (below thresholds). |
 
 ### R04 — Cancellation
 

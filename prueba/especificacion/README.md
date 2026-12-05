@@ -64,7 +64,7 @@ A single role: **agent**. Authentication is out of scope. The agent identifies t
 | A5 | Business dates (start, end, effective, valid-until) are **dates without time**. Recording instants (`recordedAtUtc`) are UTC and shown in the agent's local time. |
 | A6 | A policy issued with a future start date is **Active** before its start (the statement defines only Active, Cancelled and Expired). |
 | A7 | **Identity without authentication:** the frontend asks for the agent's name and sends it in the `X-Agent-Name` header. With real authentication the name would come from the token. |
-| A8 | R07 applies to **quotes**, as the statement says. An endorsement that raises the insured value above a review threshold is not sent to review (known limitation, see README Observations). |
+| A8 | R07 is defined for quotes. To prevent an endorsement from bypassing it, an endorsement that **increases** the insured value to a level that requires review under the rule in force is rejected; the agent cancels and re-quotes so that the new quote goes through review (D14). |
 | A9 | A quote is evaluated against the review rule **at creation time**; later rule changes do not affect existing quotes. |
 | A10 | Starting a term on 29 February: the "same calendar date one year later" is taken as 28 February, so the term ends on 27 February (365 days). This is .NET `AddYears(1)` behaviour. |
 
@@ -85,6 +85,7 @@ A single role: **agent**. Authentication is out of scope. The agent identifies t
 | D11 | A cancellation sets the policy to **Cancelled immediately**, showing its effective date | No intermediate "scheduled cancellation" state; no further endorsements are possible. |
 | D12 | Policy expiry is evaluated through a stored **`expiresAtUtc`** instant (00:00 local time of the day after the end date, converted to UTC) | "Expired" depends on each policy's time zone; a UTC instant lets the database filter and paginate by status. |
 | D13 | Business rules live **only in the backend**; the frontend replicates simple field validation for immediate feedback | Single source of truth for pricing (the problem Northgate has today). |
+| D14 | **Endorsements cannot bypass review:** an increase of the insured value that requires review under the rule in force is rejected (`ENDORSEMENT_REQUIRES_REVIEW`). This applies even when the original quote was approved. Decreases are always allowed. | Otherwise R07 is bypassed by quoting low and endorsing high. A "pending review" endorsement flow was discarded: new state and workflow, out of the time box. |
 
 ## 7. Configuration
 
