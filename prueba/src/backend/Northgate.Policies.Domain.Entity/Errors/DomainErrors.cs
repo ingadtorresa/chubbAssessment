@@ -10,6 +10,10 @@ namespace Northgate.Policies.Domain.Entity.Errors
         public static DomainException Validation(string field, string message) =>
             new(DomainErrorKind.Validation, ErrorCodes.ValidationFailed, "One or more validation errors occurred.", message, field);
 
+        public static DomainException AgentNameRequired() =>
+            new(DomainErrorKind.Validation, ErrorCodes.AgentNameRequired, "The agent name is required.",
+                "Send the agent name in the X-Agent-Name header (1-100 characters).");
+
         public static DomainException QuoteNotFound(string quoteNumber) =>
             new(DomainErrorKind.NotFound, ErrorCodes.QuoteNotFound, "The quote does not exist.", $"Quote {quoteNumber} was not found.");
 

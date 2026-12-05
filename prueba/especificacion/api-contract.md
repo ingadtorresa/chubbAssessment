@@ -368,6 +368,8 @@ HTTP status policy:
 | `ENDORSEMENT_REQUIRES_REVIEW` | 422 | The increase brings the insured value into review territory; cancel and re-quote | E10 |
 | `INTERNAL_ERROR` | 500 | Unexpected error; report the `traceId` | Any |
 
+Errors produced by the framework itself (unknown route, wrong HTTP method, unsupported content type) use the same format with the codes `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405) and `UNSUPPORTED_MEDIA_TYPE` (415).
+
 ## 6. Frontend screens
 
 | Screen | Route | Uses | Requirements |
