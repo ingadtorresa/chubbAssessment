@@ -4,6 +4,7 @@
     <ProjectReference Include="..\Northgate.Policies.Domain.Entity\Northgate.Policies.Domain.Entity.csproj" />
     <ProjectReference Include="..\Northgate.Policies.Domain.Interface\Northgate.Policies.Domain.Interface.csproj" />
     <ProjectReference Include="..\Northgate.Policies.Infrastructure.Interface\Northgate.Policies.Infrastructure.Interface.csproj" />
+    <ProjectReference Include="..\Northgate.Policies.Transversal.Common\Northgate.Policies.Transversal.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

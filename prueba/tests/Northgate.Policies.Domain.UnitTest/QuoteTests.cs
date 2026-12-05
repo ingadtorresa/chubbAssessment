@@ -18,6 +18,7 @@ public sealed class QuoteTests
         Assert.AreEqual(Date(2027, 12, 14), quote.EndDate);
         Assert.AreEqual(Date(2026, 12, 5), quote.CreatedOn);
         Assert.AreEqual(Date(2027, 1, 4), quote.ValidUntil);
+        Assert.AreEqual(Utc(2027, 1, 4, 23), quote.ExpiresAtUtc, "00:00 Madrid on 2027-01-05");
         Assert.AreEqual("ES", quote.Jurisdiction);
         Assert.AreEqual("Europe/Madrid", quote.TimeZone);
         Assert.IsTrue(quote.RequiresReview);

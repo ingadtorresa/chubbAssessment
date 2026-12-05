@@ -47,6 +47,9 @@ namespace Northgate.Policies.Domain.Entity.Entities
         /// <summary><c>CreatedOn.AddDays(30)</c>, inclusive.</summary>
         public DateOnly ValidUntil { get; private set; }
 
+        /// <summary>00:00 local time of the day after <see cref="ValidUntil"/>, in UTC (lets the database filter by status).</summary>
+        public DateTime ExpiresAtUtc { get; private set; }
+
         public string CreatedBy { get; private set; } = string.Empty;
 
         public DateTime CreatedAtUtc { get; private set; }
@@ -67,6 +70,9 @@ namespace Northgate.Policies.Domain.Entity.Entities
         public string? ReviewComment { get; private set; }
 
         public string? PolicyNumber { get; private set; }
+
+        /// <summary>Optimistic concurrency token, incremented on every change.</summary>
+        public int RowVersion { get; private set; }
 
         /// <summary>R01: validates the request, prices it (BR-P) and evaluates the review rule (BR-R).</summary>
         public static Quote Create(
@@ -114,12 +120,27 @@ namespace Northgate.Policies.Domain.Entity.Entities
                 MinimumPremiumApplied = premium.MinimumPremiumApplied,
                 CreatedOn = today,
                 ValidUntil = today.AddDays(ValidityDays),
+                ExpiresAtUtc = BusinessCalendar.StartOfDayUtc(today.AddDays(ValidityDays + 1), jurisdiction.TimeZone),
                 CreatedBy = Guard.Required(createdBy, "createdBy", 100),
                 CreatedAtUtc = createdAtUtc,
                 RequiresReview = reasons.Count > 0,
                 ReviewReasons = reasons.ToList(),
                 ReviewRuleVersion = reviewRule.Version
             };
+        }
+
+        /// <summary>
+        /// Assigns the quote number after the request has been validated, so invalid requests do not consume
+        /// numbers of the sequence.
+        /// </summary>
+        public void AssignNumber(string quoteNumber)
+        {
+            if (!string.IsNullOrEmpty(QuoteNumber))
+            {
+                throw new InvalidOperationException($"Quote {QuoteNumber} already has a number.");
+            }
+
+            QuoteNumber = quoteNumber;
         }
 
         public DateOnly Today(DateTime utcNow) => BusinessCalendar.Today(utcNow, TimeZone);
@@ -152,7 +173,11 @@ namespace Northgate.Policies.Domain.Entity.Entities
             if (StartDate < today) throw DomainErrors.QuoteStartDateInPast(QuoteNumber, StartDate);
         }
 
-        internal void MarkIssued(string policyNumber) => PolicyNumber = policyNumber;
+        internal void MarkIssued(string policyNumber)
+        {
+            PolicyNumber = policyNumber;
+            RowVersion++;
+        }
 
         private void Decide(ReviewDecision decision, string reviewer, string comment, DateTime utcNow)
         {
@@ -169,6 +194,7 @@ namespace Northgate.Policies.Domain.Entity.Entities
             ReviewedBy = who;
             ReviewedAtUtc = utcNow;
             ReviewComment = why;
+            RowVersion++;
         }
 
         private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
