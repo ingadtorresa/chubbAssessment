@@ -128,7 +128,7 @@ dotnet test Northgate.Policies.sln
 
 | Project | Tests | What |
 |---|---|---|
-| `prueba/tests/Northgate.Policies.Domain.UnitTest` | 82 | Business rules without a database: premium, term, proration, calendar per time zone, review rule, quote and policy behaviour |
+| `prueba/tests/Northgate.Policies.Domain.UnitTest` | 83 | Business rules without a database: premium, term, proration, calendar per time zone, review rule, quote and policy behaviour |
 | `prueba/tests/Northgate.Policies.Application.IntegrationTest` | 25 | Persistence on in-memory SQLite (including the append-only triggers and concurrency), and HTTP tests of the real pipeline with `WebApplicationFactory` (status codes, ProblemDetails, `X-Agent-Name`, Swagger coverage) |
 
 ### Frontend tests (Vitest)
@@ -139,7 +139,7 @@ npm ci
 npx ng test --watch=false
 ```
 
-42 tests: error mapping (code → message, traceId, no HTTP numbers), the `X-Agent-Name` interceptor, status badges, and the screens against a mocked HTTP backend (four-eyes, approve, issue, endorse, cancel with confirmation, field errors under their field, quote form). They live next to the components, as is the Angular convention.
+43 tests: error mapping (code → message, traceId, no HTTP numbers), the `X-Agent-Name` interceptor, status badges, and the screens against a mocked HTTP backend (four-eyes, approve, issue, endorse, cancel with confirmation, field errors under their field, quote form). They live next to the components, as is the Angular convention.
 
 > **Windows note:** run the frontend tests from a terminal whose path starts with an upper-case `C:\`. From a lower-case `c:\` path (as some VS Code terminals open), Vitest fails with "Vitest failed to find the runner". This is a Vite path-casing issue, not a test failure.
 
