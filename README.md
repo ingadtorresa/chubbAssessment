@@ -27,6 +27,7 @@ Use your own pace: commit as you work. Your commit history is part of what we re
 | Tool | Model | Used for |
 |---|---|---|
 | Claude Code (VS Code extension) | Claude Opus 5.5 | **Specification:** drafting `prueba/especificacion/` from decisions the author took one by one (every business rule, rounding, date and status decision was proposed with options and approved or changed by the author before any code was written). **Code:** backend (.NET 10) and frontend (Angular 22). **Tests:** backend unit and integration tests, frontend unit tests. **Review:** recalculating the examples of the specification, checking that the screens and errors match the contract, running the whole flow against the running API. |
+| *frontend-design* skill (Anthropic, `anthropics/skills`) | — | Design guidance for the visual pass of the frontend, applied by Claude Code: a short design plan (palette, type, one emphasised element) approved by the author before building, and its checklist of generic patterns to avoid. |
 | Python (no AI) | — | Independent recalculation of expected amounts before deciding whether a failing test or the code was wrong (see *Corrections*). |
 
 **[PENDING — author to complete: questionnaire. State here whether any AI tool was used for the questionnaire.]**
@@ -74,6 +75,7 @@ The full list with reasons is in the specification (D1–D14). The most signific
 | **Injected clock** (`IClock`) | Date rules (expiry, "today", validity) are tested deterministically. |
 | **Swagger documentation** of every endpoint with its error codes and examples | The API can be tried without the frontend; a test checks every endpoint is documented. |
 | **Angular 22 standalone components with signals, plain CSS**, filters kept in the URL | Small dependency list; the back button and shared links keep the search. |
+| **A sober visual design for a daily work tool**: one typeface (IBM Plex Sans, self-hosted, tabular figures), five colours with a meaning each, sentence-case labels, and one emphasised element: the **premium ledger** with a running balance that ends at the net premium | Agents read and compare amounts all day; the ledger shows in one place what the customer was charged and refunded, and why (R05, NFR1). The balance is a display sum of the API's amounts, not a business rule (D13). |
 
 ## Options discarded
 
@@ -139,7 +141,7 @@ npm ci
 npx ng test --watch=false
 ```
 
-43 tests: error mapping (code → message, traceId, no HTTP numbers), the `X-Agent-Name` interceptor, status badges, and the screens against a mocked HTTP backend (four-eyes, approve, issue, endorse, cancel with confirmation, field errors under their field, quote form). They live next to the components, as is the Angular convention.
+44 tests: error mapping (code → message, traceId, no HTTP numbers), the `X-Agent-Name` interceptor, status badges, and the screens against a mocked HTTP backend (four-eyes, approve, issue, endorse, cancel with confirmation, field errors under their field, quote form). They live next to the components, as is the Angular convention.
 
 > **Windows note:** run the frontend tests from a terminal whose path starts with an upper-case `C:\`. From a lower-case `c:\` path (as some VS Code terminals open), Vitest fails with "Vitest failed to find the runner". This is a Vite path-casing issue, not a test failure.
 

@@ -1,0 +1,28 @@
+/*
+ * The premium ledger is the one emphasised element of the interface: it is where an agent checks
+ * what the customer has been charged and refunded, and why.
+ */
+.ledger {
+  .balance {
+    background: #f7f9fb;
+    font-weight: 500;
+    border-left: 1px solid var(--line);
+  }
+
+  .movement-type { font-weight: 500; }
+  .reason { margin-top: 0.15rem; color: var(--ink-soft); }
+  .amount { font-size: 1rem; }
+
+  tfoot th,
+  tfoot td {
+    border-top: 2px solid var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  tfoot th { border-bottom: none; }
+}
+
+.nowrap { white-space: nowrap; }

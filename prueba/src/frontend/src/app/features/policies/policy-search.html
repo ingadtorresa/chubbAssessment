@@ -27,7 +27,7 @@
   <p class="muted">Loading…</p>
 } @else if (result(); as page) {
   @if (page.items.length === 0) {
-    <div class="card">No policies match the search.</div>
+    <div class="card empty">No policies match the search.</div>
   } @else {
     <table>
       <thead>

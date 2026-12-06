@@ -9,7 +9,7 @@ import { Component, input, output } from '@angular/core';
         <button type="button" class="btn btn-secondary" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
           Previous
         </button>
-        <span>Page {{ page() }} of {{ totalPages() }} · {{ totalCount() }} result(s)</span>
+        <span class="muted">Page {{ page() }} of {{ totalPages() }}, {{ totalCount() }} {{ totalCount() === 1 ? 'result' : 'results' }}</span>
         <button
           type="button"
           class="btn btn-secondary"
@@ -22,7 +22,7 @@ import { Component, input, output } from '@angular/core';
     }
   `,
   styles: `
-    .pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
   `,
 })
 export class Pager {

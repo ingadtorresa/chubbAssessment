@@ -1,16 +1,23 @@
 <header class="topbar">
-  <a class="brand" routerLink="/policies">Northgate Cover</a>
-  <nav class="nav">
-    <a routerLink="/policies" routerLinkActive="active">Policies</a>
-    <a routerLink="/quotes" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Quotes</a>
-    <a routerLink="/quotes/new" routerLinkActive="active">New quote</a>
-    <a routerLink="/review-rule" routerLinkActive="active">Review rule</a>
-  </nav>
-  <div class="agent">
-    @if (agent.agentName(); as name) {
-      <span>Agent: <strong>{{ name }}</strong></span>
-      <button type="button" class="btn btn-link" (click)="changeAgent()">Change</button>
-    }
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/policies">Northgate <span>Cover</span></a>
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/policies" routerLinkActive="active" ariaCurrentWhenActive="page">Policies</a>
+      <a
+        routerLink="/quotes"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >Quotes</a>
+      <a routerLink="/quotes/new" routerLinkActive="active" ariaCurrentWhenActive="page">New quote</a>
+      <a routerLink="/review-rule" routerLinkActive="active" ariaCurrentWhenActive="page">Review rule</a>
+    </nav>
+    <div class="agent">
+      @if (agent.agentName(); as name) {
+        <span>Working as <strong>{{ name }}</strong></span>
+        <button type="button" class="btn btn-link" (click)="changeAgent()">Change</button>
+      }
+    </div>
   </div>
 </header>
 

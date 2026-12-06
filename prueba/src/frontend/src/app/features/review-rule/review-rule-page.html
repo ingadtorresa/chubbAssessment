@@ -16,7 +16,7 @@
   <p class="muted">Loading…</p>
 } @else if (current(); as rule) {
   <section class="card">
-    <h2>In force: version {{ rule.version }}</h2>
+    <h2>Version {{ rule.version }} is in force</h2>
     <p>{{ rule.description }}</p>
     <p class="muted">
       Applies to new quotes. Each quote keeps the version it was evaluated with. A quote that requires review must be
@@ -107,7 +107,7 @@
     <tbody>
       @for (v of versions(); track v.version) {
         <tr>
-          <td>v{{ v.version }}</td>
+          <td>{{ v.version }}</td>
           <td class="amount">{{ v.maxInsuredValueWithoutReview | currency: 'EUR' }}</td>
           <td>
             @for (t of v.highRiskBusinessTypes; track t; let last = $last) {

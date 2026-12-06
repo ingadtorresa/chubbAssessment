@@ -18,6 +18,7 @@ import { EndorseForm } from './endorse-form';
   selector: 'app-policy-detail',
   imports: [RouterLink, CurrencyPipe, DatePipe, StatusBadge, ErrorBanner, EndorseForm, CancelForm],
   templateUrl: './policy-detail.html',
+  styleUrl: './policy-detail.scss',
 })
 export class PolicyDetailPage {
   private readonly api = inject(NorthgateApi);
@@ -44,9 +45,19 @@ export class PolicyDetailPage {
     return this.catalogs()?.jurisdictions.find((j) => j.code === policy?.jurisdiction)?.name ?? policy?.jurisdiction;
   });
 
-  /** Movements newest first, so the latest change is at the top. */
-  protected readonly movements = computed(() => [...(this.policy()?.movements ?? [])].reverse());
-  protected readonly versions = computed(() => [...(this.policy()?.versions ?? [])].reverse());
+  /**
+   * Premium ledger: movements in the order they were recorded, with a running balance that ends at the
+   * net premium. The balance is only a sum of the amounts the API returned; no business rule is applied here (D13).
+   */
+  protected readonly ledger = computed(() => {
+    let balance = 0;
+    return (this.policy()?.movements ?? []).map((movement) => {
+      balance = Math.round((balance + movement.amount) * 100) / 100;
+      return { movement, balance };
+    });
+  });
+
+  protected readonly versions = computed(() => this.policy()?.versions ?? []);
 
   constructor() {
     this.api

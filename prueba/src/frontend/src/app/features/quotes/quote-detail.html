@@ -1,10 +1,14 @@
-<p><a routerLink="/quotes">← Back to quotes</a></p>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a routerLink="/quotes">Quotes</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ quoteNumber() }}</span>
+</nav>
 
 @if (loading()) {
   <p class="muted">Loading…</p>
 } @else if (quote(); as q) {
   <div class="page-header">
-    <h1>Quote {{ q.quoteNumber }}</h1>
+    <h1>{{ q.quoteNumber }}</h1>
     <app-status-badge kind="quote" [status]="q.status" />
     <span class="spacer"></span>
     @if (q.policyNumber) {
@@ -17,10 +21,13 @@
         [title]="q.status === 'ReadyToIssue' ? 'Issue a policy from this quote' : 'Only quotes that are ready to issue can be issued'"
         (click)="issue()"
       >
-        {{ busy() ? 'Working…' : 'Issue policy' }}
+        {{ busy() ? 'Issuing…' : 'Issue policy' }}
       </button>
     }
   </div>
+  <p class="subtitle">
+    {{ q.businessName }}, {{ businessTypeLabel(q.businessType).toLowerCase() }} in {{ jurisdiction()?.name ?? q.jurisdiction }}
+  </p>
 
   @if (notice(); as message) {
     <div class="alert alert-success" role="status">{{ message }}</div>
@@ -29,30 +36,41 @@
 
   <section class="card">
     <dl class="details">
-      <div><dt>Business</dt><dd>{{ q.businessName }}</dd></div>
-      <div><dt>Business type</dt><dd>{{ businessTypeLabel(q.businessType) }}</dd></div>
-      <div>
-        <dt>Jurisdiction</dt>
-        <dd>@if (jurisdiction(); as j) { {{ j.name }} ({{ q.jurisdiction }}) } @else { {{ q.jurisdiction }} }</dd>
-        <div class="muted">Time zone {{ q.timeZone }}@if (jurisdiction(); as j) { · today is {{ j.today }} }</div>
-      </div>
-      <div><dt>Insured value</dt><dd>{{ q.insuredValue | currency: 'EUR' }}</dd></div>
-      <div><dt>Proposed term</dt><dd>{{ q.startDate }} – {{ q.endDate }}</dd></div>
       <div>
         <dt>Annual premium</dt>
         <dd>{{ q.annualPremium | currency: 'EUR' }}</dd>
         <div class="muted">
-          Rate {{ q.rating.ratePerThousand | currency: 'EUR' }} per 1,000
-          @if (q.rating.largeValueLoadingApplied) { · large-value loading applied }
-          @if (q.rating.minimumPremiumApplied) { · minimum premium applied }
+          {{ q.rating.ratePerThousand | currency: 'EUR' }} per 1,000 insured.
+          @if (q.rating.largeValueLoadingApplied) { Includes the large-value loading. }
+          @if (q.rating.minimumPremiumApplied) { Raised to the minimum premium. }
         </div>
       </div>
       <div>
-        <dt>Created</dt>
-        <dd>by {{ q.createdBy }} on {{ q.createdOn }}</dd>
-        <div class="muted">{{ q.createdAtUtc | date: 'yyyy-MM-dd HH:mm' }}</div>
+        <dt>Insured value</dt>
+        <dd>{{ q.insuredValue | currency: 'EUR' }}</dd>
       </div>
-      <div><dt>Valid until</dt><dd>{{ q.validUntil }}</dd></div>
+      <div>
+        <dt>Proposed term</dt>
+        <dd>{{ q.startDate }} to {{ q.endDate }}</dd>
+      </div>
+      <div>
+        <dt>Valid until</dt>
+        <dd>{{ q.validUntil }}</dd>
+      </div>
+      <div>
+        <dt>Jurisdiction</dt>
+        <dd>@if (jurisdiction(); as j) { {{ j.name }} ({{ q.jurisdiction }}) } @else { {{ q.jurisdiction }} }</dd>
+        <div class="muted">
+          @if (jurisdiction(); as j) { Today is {{ j.today }} in {{ q.timeZone }}. } @else { Time zone {{ q.timeZone }}. }
+        </div>
+      </div>
+      <div>
+        <dt>Created by</dt>
+        <dd>{{ q.createdBy }}</dd>
+        <div class="muted">
+          On {{ q.createdOn }} in the jurisdiction, at {{ q.createdAtUtc | date: 'yyyy-MM-dd HH:mm' }} your time.
+        </div>
+      </div>
     </dl>
   </section>
 

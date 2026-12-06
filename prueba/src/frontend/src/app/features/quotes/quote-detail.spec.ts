@@ -54,7 +54,7 @@ describe('QuoteDetailPage (R02, R07)', () => {
     const element = await open(aQuote(), 'juan.perez');
 
     expect(element.textContent).toContain('Spain (ES)');
-    expect(element.textContent).toContain('Europe/Madrid · today is 2026-12-05');
+    expect(element.textContent).toContain('Today is 2026-12-05 in Europe/Madrid.');
   });
 
   it('does not offer the review to the agent who created the quote (four-eyes)', async () => {

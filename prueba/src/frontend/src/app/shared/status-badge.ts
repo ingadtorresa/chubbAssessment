@@ -63,7 +63,7 @@ export const POLICY_STATUS_INFO: Readonly<Record<PolicyStatus, StatusInfo>> = {
       tabindex="0"
       [attr.aria-label]="info().label + ': ' + info().description"
     >
-      {{ info().label }}
+      <span class="dot" aria-hidden="true"></span>{{ info().label }}
       <span class="tooltip" role="tooltip">{{ info().description }}</span>
     </span>
   `,

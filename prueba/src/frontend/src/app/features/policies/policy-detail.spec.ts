@@ -58,12 +58,32 @@ describe('PolicyDetailPage (R03, R04, R05)', () => {
     expect(row.textContent).toContain('Issued from quote Q-000001');
   });
 
+  it('shows the premium ledger in recorded order with a running balance that ends at the net premium', async () => {
+    const policy = aPolicy({ status: 'Cancelled', netPremium: 0 });
+    policy.movements.push(
+      { ...policy.movements[0], type: 'Endorsement', amount: -884, policyVersion: 2, reason: 'Sold a dining room' },
+      { ...policy.movements[0], type: 'Cancellation', amount: -1360, policyVersion: 2, reason: 'Business closed' },
+    );
+    const element = await open(policy);
+
+    const rows = [...element.querySelectorAll('.ledger tbody tr')];
+    const balances = rows.map((row) => row.querySelector('.balance')?.textContent?.trim());
+    expect(rows.map((row) => row.querySelector('.movement-type')?.textContent)).toEqual([
+      'Issue',
+      'Endorsement',
+      'Cancellation',
+    ]);
+    expect(balances).toEqual(['€2,244.00', '€1,360.00', '€0.00']);
+    expect(element.querySelector('.ledger tfoot')?.textContent).toContain('Net premium');
+    expect(element.querySelector('.ledger tfoot .balance')?.textContent?.trim()).toBe('€0.00');
+  });
+
   it('shows the jurisdiction, its time zone and today in that jurisdiction', async () => {
     const element = await open(aPolicy());
 
     expect(element.textContent).toContain('Spain (ES)');
     expect(element.textContent).toContain('Europe/Madrid');
-    expect(element.textContent).toContain('today is 2026-12-05');
+    expect(element.textContent).toContain('Today is 2026-12-05 in Europe/Madrid.');
   });
 
   it('offers Endorse and Cancel only for an Active policy (AC-05.6)', async () => {

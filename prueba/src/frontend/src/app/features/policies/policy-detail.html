@@ -1,10 +1,14 @@
-<p><a routerLink="/policies">← Back to policies</a></p>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a routerLink="/policies">Policies</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ policyNumber() }}</span>
+</nav>
 
 @if (loading()) {
   <p class="muted">Loading…</p>
 } @else if (policy(); as p) {
   <div class="page-header">
-    <h1>Policy {{ p.policyNumber }}</h1>
+    <h1>{{ p.policyNumber }}</h1>
     <app-status-badge kind="policy" [status]="p.status" />
     <span class="spacer"></span>
     @if (p.status === 'Active') {
@@ -12,6 +16,9 @@
       <button type="button" class="btn btn-danger" (click)="toggle('cancel')">Cancel policy</button>
     }
   </div>
+  <p class="subtitle">
+    {{ p.businessName }}, {{ businessTypeLabel(p.businessType).toLowerCase() }} in {{ jurisdictionName() }}
+  </p>
 
   @if (lastChange(); as message) {
     <div class="alert alert-success" role="status">{{ message }}</div>
@@ -37,95 +44,112 @@
 
   <section class="card">
     <dl class="details">
-      <div><dt>Business</dt><dd>{{ p.businessName }}</dd></div>
-      <div><dt>Business type</dt><dd>{{ businessTypeLabel(p.businessType) }}</dd></div>
-      <div>
-        <dt>Jurisdiction</dt>
-        <dd>{{ jurisdictionName() }} ({{ p.jurisdiction }})</dd>
-        <div class="muted">Time zone {{ p.timeZone }}@if (today()) { · today is {{ today() }} }</div>
-      </div>
       <div>
         <dt>Term</dt>
-        <dd>{{ p.startDate }} – {{ p.endDate }}</dd>
+        <dd>{{ p.startDate }} to {{ p.endDate }}</dd>
         <div class="muted">{{ p.termDays }} days</div>
       </div>
       @if (p.cancellationEffectiveDate) {
-        <div><dt>Cancelled from</dt><dd>{{ p.cancellationEffectiveDate }}</dd></div>
+        <div>
+          <dt>Cancelled from</dt>
+          <dd class="negative">{{ p.cancellationEffectiveDate }}</dd>
+        </div>
       }
-      <div><dt>Current insured value</dt><dd>{{ p.currentInsuredValue | currency: 'EUR' }}</dd></div>
-      <div><dt>Annual premium in force</dt><dd>{{ p.premiumInForce | currency: 'EUR' }}</dd></div>
       <div>
-        <dt>Net premium</dt>
-        <dd>{{ p.netPremium | currency: 'EUR' }}</dd>
-        <div class="muted">Sum of all premium movements</div>
+        <dt>Jurisdiction</dt>
+        <dd>{{ jurisdictionName() }} ({{ p.jurisdiction }})</dd>
+        <div class="muted">
+          @if (today()) { Today is {{ today() }} in {{ p.timeZone }}. } @else { Time zone {{ p.timeZone }}. }
+        </div>
       </div>
       <div>
-        <dt>Issued</dt>
-        <dd>by {{ p.issuedBy }}</dd>
-        <div class="muted">{{ p.issuedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</div>
+        <dt>Insured value</dt>
+        <dd>{{ p.currentInsuredValue | currency: 'EUR' }}</dd>
       </div>
       <div>
-        <dt>From quote</dt>
-        <dd><a [routerLink]="['/quotes', p.quoteNumber]">{{ p.quoteNumber }}</a></dd>
+        <dt>Annual premium in force</dt>
+        <dd>{{ p.premiumInForce | currency: 'EUR' }}</dd>
+      </div>
+      <div>
+        <dt>Issued by</dt>
+        <dd>{{ p.issuedBy }}</dd>
+        <div class="muted">{{ p.issuedAtUtc | date: 'yyyy-MM-dd HH:mm' }}, from quote <a [routerLink]="['/quotes', p.quoteNumber]">{{ p.quoteNumber }}</a></div>
       </div>
     </dl>
   </section>
 
-  <h2>Premium movements</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Effective</th>
-        <th class="amount">Amount</th>
-        <th>Version</th>
-        <th>Who</th>
-        <th>When (your time)</th>
-        <th>Why</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (m of movements(); track $index) {
+  <section aria-labelledby="ledger-title">
+    <h2 id="ledger-title">Premium ledger</h2>
+    <p class="muted">
+      Every charge and refund on this policy, in the order it was recorded. The running balance is the net premium.
+    </p>
+    <table class="ledger">
+      <thead>
         <tr>
-          <td>{{ m.type }}</td>
-          <td>{{ m.effectiveDate }}</td>
-          <td class="amount" [class.negative]="m.amount < 0">{{ m.amount | currency: 'EUR' }}</td>
-          <td>v{{ m.policyVersion }}</td>
-          <td>{{ m.recordedBy }}</td>
-          <td>{{ m.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</td>
-          <td>{{ m.reason }}</td>
+          <th>Effective</th>
+          <th>Movement</th>
+          <th>Recorded</th>
+          <th class="amount">Amount</th>
+          <th class="amount balance">Balance</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (row of ledger(); track $index) {
+          <tr>
+            <td class="nowrap">{{ row.movement.effectiveDate }}</td>
+            <td>
+              <span class="movement-type">{{ row.movement.type }}</span>
+              <span class="muted"> to version {{ row.movement.policyVersion }}</span>
+              <div class="reason">{{ row.movement.reason }}</div>
+            </td>
+            <td>
+              {{ row.movement.recordedBy }}
+              <div class="muted nowrap">{{ row.movement.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</div>
+            </td>
+            <td class="amount" [class.negative]="row.movement.amount < 0">
+              {{ row.movement.amount > 0 ? '+' : '' }}{{ row.movement.amount | currency: 'EUR' }}
+            </td>
+            <td class="amount balance">{{ row.balance | currency: 'EUR' }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="4" scope="row">Net premium</th>
+          <td class="amount balance">{{ p.netPremium | currency: 'EUR' }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
 
-  <h2>Versions</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Version</th>
-        <th>Type</th>
-        <th>Effective</th>
-        <th class="amount">Insured value</th>
-        <th class="amount">Annual premium</th>
-        <th>Who</th>
-        <th>When (your time)</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (v of versions(); track v.versionNumber) {
+  <section aria-labelledby="versions-title">
+    <h2 id="versions-title">Versions</h2>
+    <table>
+      <thead>
         <tr>
-          <td>v{{ v.versionNumber }}</td>
-          <td>{{ v.type }}</td>
-          <td>{{ v.effectiveDate }}</td>
-          <td class="amount">{{ v.insuredValue | currency: 'EUR' }}</td>
-          <td class="amount">{{ v.annualPremium | currency: 'EUR' }}</td>
-          <td>{{ v.recordedBy }}</td>
-          <td>{{ v.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</td>
+          <th>Version</th>
+          <th>Effective</th>
+          <th class="amount">Insured value</th>
+          <th class="amount">Annual premium</th>
+          <th>Recorded</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (v of versions(); track v.versionNumber) {
+          <tr>
+            <td>{{ v.versionNumber }} <span class="muted">{{ v.type === 'Issue' ? 'issue' : 'endorsement' }}</span></td>
+            <td>{{ v.effectiveDate }}</td>
+            <td class="amount">{{ v.insuredValue | currency: 'EUR' }}</td>
+            <td class="amount">{{ v.annualPremium | currency: 'EUR' }}</td>
+            <td>
+              {{ v.recordedBy }}
+              <div class="muted">{{ v.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
 } @else {
   <app-error-banner [error]="error()" />
 }

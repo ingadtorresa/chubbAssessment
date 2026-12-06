@@ -1,28 +1,48 @@
 .topbar {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  padding: 0.75rem 1.5rem;
-  background: #0f2a4a;
+  background: var(--ink);
   color: #fff;
 }
 
+.topbar-inner {
+  display: flex;
+  align-items: stretch;
+  gap: 2.5rem;
+  max-width: 1120px;
+  min-height: 3.5rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
 .brand {
+  display: flex;
+  align-items: center;
   color: #fff;
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-weight: 600;
+  font-size: 1.0625rem;
   text-decoration: none;
+
+  span {
+    font-weight: 400;
+    color: #aebbd0;
+    margin-left: 0.3rem;
+  }
+
+  &:hover { color: #fff; }
 }
 
 .nav {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.75rem;
 
   a {
-    color: #c7d6ea;
+    display: flex;
+    align-items: center;
+    color: #c5cfdd;
     text-decoration: none;
-    padding-bottom: 2px;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
+    border-top: 3px solid transparent;
+
+    &:hover { color: #fff; }
 
     &.active {
       color: #fff;
@@ -35,9 +55,17 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  color: #c5cfdd;
+  font-size: 0.875rem;
 
-  .btn-link {
-    color: #c7d6ea;
-  }
+  strong { color: #fff; font-weight: 500; }
+  .btn-link { color: #c5cfdd; font-size: 0.875rem; }
+  .btn-link:hover { color: #fff; }
+}
+
+@media (max-width: 720px) {
+  .topbar-inner { flex-wrap: wrap; gap: 0 1.25rem; padding: 0.5rem 1rem; }
+  .nav { order: 3; width: 100%; gap: 1.25rem; overflow-x: auto; }
+  .nav a { padding: 0.5rem 0; }
 }
