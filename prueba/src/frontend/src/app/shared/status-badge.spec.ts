@@ -30,5 +30,6 @@ describe('StatusBadge (AC-05.6)', () => {
     const element = await render('policy', 'Active');
 
     expect(element.querySelector('.badge')?.getAttribute('tabindex')).toBe('0');
+    expect(element.querySelector('[role="tooltip"]')?.textContent).toContain('will be in force from its start date');
   });
 });

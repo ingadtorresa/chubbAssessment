@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 import { AgentStore } from '../../core/agent/agent-store';
 import { NorthgateApi } from '../../core/api/northgate-api';
-import { Quote } from '../../core/api/models';
+import { Catalogs, Quote } from '../../core/api/models';
 import { ApiError, toApiError, unmatchedFieldErrors } from '../../core/errors/api-error';
 import { ErrorBanner } from '../../shared/error-banner';
 import { FieldError } from '../../shared/field-error';
@@ -29,6 +29,7 @@ export class QuoteDetailPage {
   readonly quoteNumber = input.required<string>();
 
   protected readonly quote = signal<Quote | null>(null);
+  protected readonly catalogs = signal<Catalogs | null>(null);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly actionError = signal<ApiError | null>(null);
@@ -49,12 +50,23 @@ export class QuoteDetailPage {
     return !!quote && !!agent && quote.createdBy.trim().toLowerCase() === agent.trim().toLowerCase();
   });
 
+  /** Jurisdiction name and "today" there (D12), from the catalog, as on the policy page. */
+  protected readonly jurisdiction = computed(() => {
+    const quote = this.quote();
+    return this.catalogs()?.jurisdictions.find((j) => j.code === quote?.jurisdiction) ?? null;
+  });
+
   protected readonly extraErrors = computed(() => {
     const error = this.actionError();
     return error ? unmatchedFieldErrors(error, ['comment']) : [];
   });
 
   constructor() {
+    this.api
+      .getCatalogs()
+      .pipe(takeUntilDestroyed())
+      .subscribe({ next: (catalogs) => this.catalogs.set(catalogs), error: () => this.catalogs.set(null) });
+
     toObservable(this.quoteNumber)
       .pipe(
         tap(() => {

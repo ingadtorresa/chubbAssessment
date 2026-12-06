@@ -33,8 +33,8 @@
       <div><dt>Business type</dt><dd>{{ businessTypeLabel(q.businessType) }}</dd></div>
       <div>
         <dt>Jurisdiction</dt>
-        <dd>{{ q.jurisdiction }}</dd>
-        <div class="muted">Time zone {{ q.timeZone }}</div>
+        <dd>@if (jurisdiction(); as j) { {{ j.name }} ({{ q.jurisdiction }}) } @else { {{ q.jurisdiction }} }</dd>
+        <div class="muted">Time zone {{ q.timeZone }}@if (jurisdiction(); as j) { · today is {{ j.today }} }</div>
       </div>
       <div><dt>Insured value</dt><dd>{{ q.insuredValue | currency: 'EUR' }}</dd></div>
       <div><dt>Proposed term</dt><dd>{{ q.startDate }} – {{ q.endDate }}</dd></div>

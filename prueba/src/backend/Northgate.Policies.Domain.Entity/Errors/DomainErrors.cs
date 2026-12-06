@@ -64,6 +64,6 @@ namespace Northgate.Policies.Domain.Entity.Errors
 
         public static DomainException EndorsementRequiresReview(IEnumerable<string> reasons) =>
             new(DomainErrorKind.BusinessRule, ErrorCodes.EndorsementRequiresReview, "The endorsement requires review.",
-                $"The new insured value requires review ({string.Join("; ", reasons)}). Cancel the policy and create a new quote.");
+                $"The new insured value requires review: {string.Join("; ", reasons)}.");
     }
 }

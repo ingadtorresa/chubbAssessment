@@ -40,7 +40,7 @@ export const POLICY_STATUS_INFO: Readonly<Record<PolicyStatus, StatusInfo>> = {
   Active: {
     label: 'Active',
     tone: 'success',
-    description: 'In force, or starting on its start date. It can be endorsed or cancelled.',
+    description: 'In force, or will be in force from its start date. It can be endorsed or cancelled.',
   },
   Cancelled: {
     label: 'Cancelled',

@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { API, aPolicy, aQuote, problem } from '../../../testing/test-data';
+import { API, aPolicy, aQuote, problem, someCatalogs } from '../../../testing/test-data';
 import { agentHeaderInterceptor } from '../../core/agent/agent-header.interceptor';
 import { AgentStore } from '../../core/agent/agent-store';
 import { Quote } from '../../core/api/models';
@@ -17,6 +17,7 @@ describe('QuoteDetailPage (R02, R07)', () => {
     fixture = TestBed.createComponent(QuoteDetailPage);
     fixture.componentRef.setInput('quoteNumber', quote.quoteNumber);
     await fixture.whenStable();
+    httpMock.expectOne(`${API}/catalogs`).flush(someCatalogs());
     httpMock.expectOne(`${API}/quotes/${quote.quoteNumber}`).flush(quote);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
@@ -47,6 +48,13 @@ describe('QuoteDetailPage (R02, R07)', () => {
 
     expect(element.textContent).toContain('Restaurant with insured value above 500,000.00');
     expect(button(element, 'Issue policy').disabled).toBe(true);
+  });
+
+  it('shows the jurisdiction by name, its time zone and today there', async () => {
+    const element = await open(aQuote(), 'juan.perez');
+
+    expect(element.textContent).toContain('Spain (ES)');
+    expect(element.textContent).toContain('Europe/Madrid · today is 2026-12-05');
   });
 
   it('does not offer the review to the agent who created the quote (four-eyes)', async () => {

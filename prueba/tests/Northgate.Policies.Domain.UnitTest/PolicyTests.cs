@@ -214,6 +214,20 @@ public sealed class PolicyTests
     }
 
     [TestMethod]
+    public void AC03_11_Rejection_ExplainsWhichReviewReasonsApply()
+    {
+        var policy = NewPolicy(BusinessType.Restaurant, 400_000, Date(2027, 1, 1));
+
+        var ex = Assert.ThrowsExactly<DomainException>(() =>
+            policy.Endorse(1_200_000m, Date(2027, 7, 2), "change", "maria", Utc(2027, 6, 1), RuleV1));
+
+        // The detail carries the reasons only; the action for the agent is the UI's message (NFR2).
+        Assert.AreEqual(
+            "The new insured value requires review: Insured value above 1,000,000.00; Restaurant with insured value above 500,000.00.",
+            ex.Message);
+    }
+
+    [TestMethod]
     public void AC03_10_ReasonIsRequired()
     {
         var policy = ThousandEuroPolicy();
