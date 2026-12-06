@@ -169,7 +169,7 @@ npm ci
 npm start
 ```
 
-Open http://localhost:4200. A short walkthrough:
+Open http://localhost:4200. The [user manual](docs/user-manual.md) explains every screen and task. A short walkthrough:
 
 1. Enter an agent name, e.g. `maria.lopez`.
 2. **New quote:** Restaurant, insured value 600,000, start date today, jurisdiction Spain → premium 2,244.00, status *Pending review*.
