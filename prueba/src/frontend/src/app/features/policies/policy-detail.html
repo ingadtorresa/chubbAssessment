@@ -62,7 +62,7 @@
       <div>
         <dt>Issued</dt>
         <dd>by {{ p.issuedBy }}</dd>
-        <div class="muted">{{ p.issuedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</div>
+        <div class="muted">{{ p.issuedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</div>
       </div>
       <div>
         <dt>From quote</dt>
@@ -80,7 +80,7 @@
         <th class="amount">Amount</th>
         <th>Version</th>
         <th>Who</th>
-        <th>When (UTC)</th>
+        <th>When (your time)</th>
         <th>Why</th>
       </tr>
     </thead>
@@ -92,7 +92,7 @@
           <td class="amount" [class.negative]="m.amount < 0">{{ m.amount | currency: 'EUR' }}</td>
           <td>v{{ m.policyVersion }}</td>
           <td>{{ m.recordedBy }}</td>
-          <td>{{ m.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+          <td>{{ m.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</td>
           <td>{{ m.reason }}</td>
         </tr>
       }
@@ -109,7 +109,7 @@
         <th class="amount">Insured value</th>
         <th class="amount">Annual premium</th>
         <th>Who</th>
-        <th>When (UTC)</th>
+        <th>When (your time)</th>
       </tr>
     </thead>
     <tbody>
@@ -121,7 +121,7 @@
           <td class="amount">{{ v.insuredValue | currency: 'EUR' }}</td>
           <td class="amount">{{ v.annualPremium | currency: 'EUR' }}</td>
           <td>{{ v.recordedBy }}</td>
-          <td>{{ v.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+          <td>{{ v.recordedAtUtc | date: 'yyyy-MM-dd HH:mm' }}</td>
         </tr>
       }
     </tbody>

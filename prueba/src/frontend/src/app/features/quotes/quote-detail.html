@@ -50,7 +50,7 @@
       <div>
         <dt>Created</dt>
         <dd>by {{ q.createdBy }} on {{ q.createdOn }}</dd>
-        <div class="muted">{{ q.createdAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</div>
+        <div class="muted">{{ q.createdAtUtc | date: 'yyyy-MM-dd HH:mm' }}</div>
       </div>
       <div><dt>Valid until</dt><dd>{{ q.validUntil }}</dd></div>
     </dl>
@@ -72,7 +72,7 @@
     @if (q.review; as r) {
       <div class="alert" [class.alert-success]="r.decision === 'Approved'" [class.alert-error]="r.decision === 'Rejected'">
         <strong>{{ r.decision }}</strong> by {{ r.decidedBy }} on
-        {{ r.decidedAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+        {{ r.decidedAtUtc | date: 'yyyy-MM-dd HH:mm' }}
         <div>“{{ r.comment }}”</div>
       </div>
     } @else if (q.status === 'PendingReview') {

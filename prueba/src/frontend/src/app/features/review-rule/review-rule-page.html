@@ -98,7 +98,7 @@
         <th>High-risk types</th>
         <th class="amount">High-risk above</th>
         <th>Who</th>
-        <th>When (UTC)</th>
+        <th>When (your time)</th>
         <th>Why</th>
       </tr>
     </thead>
@@ -116,7 +116,7 @@
           </td>
           <td class="amount">{{ v.highRiskMaxInsuredValueWithoutReview | currency: 'EUR' }}</td>
           <td>{{ v.createdBy }}</td>
-          <td>{{ v.createdAtUtc | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+          <td>{{ v.createdAtUtc | date: 'yyyy-MM-dd HH:mm' }}</td>
           <td>{{ v.reason }}</td>
         </tr>
       }

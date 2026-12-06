@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -52,7 +53,8 @@ describe('PolicyDetailPage (R03, R04, R05)', () => {
     const row = element.querySelectorAll('table')[0].querySelector('tbody tr')!;
 
     expect(row.textContent).toContain('maria.lopez');
-    expect(row.textContent).toContain('2026-12-05 10:05');
+    // A5: recording instants are shown in the agent's local time.
+    expect(row.textContent).toContain(formatDate('2026-12-05T10:05:00Z', 'yyyy-MM-dd HH:mm', 'en-US'));
     expect(row.textContent).toContain('Issued from quote Q-000001');
   });
 
