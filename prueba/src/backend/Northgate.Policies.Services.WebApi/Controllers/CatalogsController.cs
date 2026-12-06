@@ -7,6 +7,7 @@ namespace Northgate.Policies.Services.WebApi.Controllers
     /// <summary>Reference data used by the quote form.</summary>
     [ApiController]
     [Route("api/catalogs")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public class CatalogsController : ControllerBase
     {
         private readonly ICatalogsApplication _catalogs;

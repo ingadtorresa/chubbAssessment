@@ -260,4 +260,4 @@ Input: effective date, reason. Header `X-Agent-Name`.
 |---|---|
 | NFR3 | Business rules (BR-P, BR-T, BR-PR, BR-D, BR-R) are covered by unit tests with a fixed clock; every endpoint has at least one integration test for its success path and its main error codes. |
 | NFR4 | The backend and the frontend run together from a clean checkout following the root README; the database is created and seeded automatically on first start. |
-| NFR5 | Concurrent changes to the same policy are detected (optimistic concurrency): the second write fails with **409** `CONCURRENCY_CONFLICT`. |
+| NFR5 | Concurrent changes to the same quote, policy or review rule are detected (optimistic concurrency and unique indexes): the second write fails with **409** `CONCURRENCY_CONFLICT`. |

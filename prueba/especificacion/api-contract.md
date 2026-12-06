@@ -354,7 +354,7 @@ HTTP status policy:
 | `QUOTE_ALREADY_ISSUED` | 409 | The quote already became a policy | E5–E7 |
 | `QUOTE_ALREADY_REVIEWED` | 409 | The quote was already approved or rejected | E5, E6 |
 | `POLICY_NOT_ACTIVE` | 409 | The policy is Cancelled or Expired | E10, E11 |
-| `CONCURRENCY_CONFLICT` | 409 | Another change to the same policy was saved first; reload and retry | E7, E10, E11 |
+| `CONCURRENCY_CONFLICT` | 409 | Another change to the same quote, policy or review rule was saved first; reload and retry | E5, E6, E7, E10, E11, E14 |
 | `QUOTE_EXPIRED` | 422 | Today is after the quote's `validUntil` | E5–E7 |
 | `QUOTE_START_DATE_IN_PAST` | 422 | The quote's start date is before today; re-quote | E7 |
 | `QUOTE_REVIEW_PENDING` | 422 | The quote requires review and has no decision | E7 |
