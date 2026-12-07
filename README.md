@@ -30,7 +30,7 @@ Use your own pace: commit as you work. Your commit history is part of what we re
 | *frontend-design* skill (Anthropic, `anthropics/skills`) | — | Design guidance for the visual pass of the frontend, applied by Claude Code: a short design plan (palette, type, one emphasised element) approved by the author before building, and its checklist of generic patterns to avoid. |
 | Python (no AI) | — | Independent recalculation of expected amounts before deciding whether a failing test or the code was wrong (see *Corrections*). |
 
-**[PENDING — author to complete: questionnaire. State here whether any AI tool was used for the questionnaire.]**
+**Questionnaire:** answered by the author without AI tools.
 
 Everything delivered was read, run and checked by the author, who is responsible for it.
 
